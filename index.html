@@ -750,6 +750,15 @@ function compute(name){
   const taxTtm = wi * prof.interest + vTax * prof.dividend
     + wo * prof.other + wrt * prof.roc;
   const postTtm = ttm - taxTtm;
+  /* Income is the trailing payout less return of capital. RoC is the trust
+     handing back part of the unit's cost: it lifts the cash yield and the
+     post-tax yield (it is untaxed on receipt) but it is not a return on the
+     investment, and on an amortising InvIT the price falls to match. The
+     income yields put a trust that pays 60% RoC on the same footing as one
+     that pays none. Tax on the income yield excludes tax on any RoC slice. */
+  const incomeTtm = ttm - wr;
+  const incomeTax = wi * prof.interest + vTax * prof.dividend + wo * prof.other;
+  const postIncomeTtm = incomeTtm - incomeTax;
 
   const stale = p.asOf ? days(VAL, D(p.asOf)) : null;
   const h52 = windowStats(name, 12), h3 = windowStats(name, 3),
@@ -779,6 +788,10 @@ function compute(name){
     tr1y: h52 ? h52.totalRet : null,
     abs, cagr, irr, irrPost,
     taxTtm, postTtm, postYield: px ? postTtm / px : null,
+    incomeTtm, postIncomeTtm,
+    rocShare: ttm ? wr / ttm : null,
+    incomeYield: px ? incomeTtm / px : null,
+    postIncomeYield: px ? postIncomeTtm / px : null,
     effRate: ttm ? taxTtm / ttm : null,
     fdEq: px && prof.slab < 1 ? (postTtm / px) / (1 - prof.slab) : null,
     cumRoc, adjCost, gain, cgTax, longTerm,
@@ -832,7 +845,8 @@ function cmpRows(a, b){
 function renderChips(){
   const el = document.getElementById('classChips');
   if (!el) return;
-  const n = c => SNAP.instruments.filter(i => c === 'all' || i.asset === c).length;
+  const n = c => new Set(SNAP.instruments.filter(i => c === 'all' || i.asset === c)
+    .map(i => secKey(i.name))).size;
   el.innerHTML = [['all','All'],['REIT','REITs'],['InvIT','InvITs']]
     .map(([k,label]) => `<button class="chip${assetFilter===k?' on':''}" `
       + `data-cls="${k}">${label}<small>${n(k)}</small></button>`).join('');
@@ -866,10 +880,12 @@ function table(el, cols, rows){
       .concat(classes.filter(c => !['REIT','InvIT'].includes(c)));
     body = order.map(c => {
       const g = rows.filter(r => r.inst.asset === c).sort(cmpRows);
-      const med = median(g.map(r => r.preTaxYield).filter(v => v !== null && isFinite(v)));
+      const gu = uniqSec(g);
+      const med = median(gu.map(r => r.preTaxYield).filter(v => v !== null && isFinite(v)));
       return `<tr class="g"><td class="grp" colspan="${cols.length}">`
         + `${esc(c === 'REIT' ? 'REITs' : c === 'InvIT' ? 'InvITs' : c)}`
-        + `<span>${g.length} instrument${g.length === 1 ? '' : 's'}`
+        + `<span>${gu.length} securit${gu.length === 1 ? 'y' : 'ies'}`
+        + (g.length > gu.length ? ` (${g.length} positions)` : '')
         + (med !== null ? ` &middot; median pre-tax yield ${pct(med)}` : '')
         + `</span></td></tr>`
         + g.map(r => '<tr>' + cols.map(x => x.cell(r)).join('') + '</tr>').join('');
@@ -985,6 +1001,7 @@ const COLS_RET = [
   {k:'ttm', h:'Trailing dist', cell:r=>N(r.ttm, rs(r.ttm))},
   {k:'preTaxYield', h:'Pre-tax yield', t:'Trailing distribution over the market price, before any tax', cell:r=>N(r.preTaxYield, pct(r.preTaxYield))},
   {k:'postYield', h:'Post-tax yield', t:'The same payout after the selected investor profile', cell:r=>N(r.postYield, pct(r.postYield))},
+  {k:'incomeYield', h:'Income yield', t:'Trailing payout less return of capital, over the market price, before tax', cell:r=>N(r.incomeYield, pct(r.incomeYield))},
   {k:'yieldOnCost', h:'Yield on cost', t:'Trailing distribution over the entry price, before tax', cell:r=>N(r.yieldOnCost, pct(r.yieldOnCost))},
   {k:'abs', h:'Absolute', t:'Price change plus all distributions, over issue price', cell:r=>N(r.abs, pct(r.abs,1), 1)},
   {k:'cagr', h:'CAGR', cell:r=>N(r.cagr, pct(r.cagr), 1)},
@@ -1009,7 +1026,10 @@ const COLS_TAX = [
   {k:'taxableShare', h:'Taxable share', cell:r=>N(r.taxableShare, pct(r.taxableShare,1))},
   {k:'taxTtm', h:'Tax on payout', cell:r=>N(r.taxTtm, rs(r.taxTtm))},
   {k:'preTaxYield', h:'Pre-tax yield', t:'Trailing distribution over the market price, before any tax', cell:r=>N(r.preTaxYield, pct(r.preTaxYield))},
-  {k:'postYield', h:'Post-tax yield', cell:r=>N(r.postYield, pct(r.postYield))},
+  {k:'postYield', h:'Post-tax yield', t:'Includes return of capital, which is untaxed on receipt', cell:r=>N(r.postYield, pct(r.postYield))},
+  {k:'rocShare', h:'RoC share', t:'Return of capital as a share of the trailing payout', cell:r=>N(r.rocShare, pct(r.rocShare,1))},
+  {k:'incomeYield', h:'Income yield', t:'Trailing payout less return of capital, over the market price, before tax', cell:r=>N(r.incomeYield, pct(r.incomeYield))},
+  {k:'postIncomeYield', h:'Income yield post-tax', t:'Income yield after the selected investor profile', cell:r=>N(r.postIncomeYield, pct(r.postIncomeYield))},
   {k:'effRate', h:'Effective rate', cell:r=>N(r.effRate, pct(r.effRate,1))},
   {k:'fdEq', h:'FD equivalent', t:'Pre-tax FD coupon giving the same cash in hand', cell:r=>N(r.fdEq, pct(r.fdEq))},
   {k:'adjCost', h:'Adj cost base', cell:r=>N(r.adjCost, rs(r.adjCost))},
@@ -1017,14 +1037,16 @@ const COLS_TAX = [
   {k:'longTerm', h:'Basis', cell:r=>`<td class="num">${r.longTerm?'Long':'Short'}</td>`},
 ];
 
-function renderKpis(rows){
+function renderKpis(allRows){
+  const rows = uniqSec(allRows);
   const withPx = rows.filter(r => r.px !== null && r.ttm > 0);
   const avg = a => a.length ? a.reduce((s,x)=>s+x,0)/a.length : null;
   const staleRows = rows.filter(r => r.stale !== null && r.stale > SNAP.staleDays);
   const chase = staleRows.filter(r => r.inst.listed !== false).length;
   const unquoted = staleRows.length - chase;
   const items = [
-    ['Instruments tracked', rows.length, `${rows.filter(r=>r.inst.asset==='REIT').length} REITs · ${rows.filter(r=>r.inst.asset==='InvIT').length} InvITs`],
+    ['Securities tracked', rows.length, `${rows.filter(r=>r.inst.asset==='REIT').length} REITs · ${rows.filter(r=>r.inst.asset==='InvIT').length} InvITs`
+      + (allRows.length > rows.length ? ` · ${allRows.length} positions` : '')],
     ['Median pre-tax yield', pct(median(withPx.map(r=>r.preTaxYield))), 'Trailing payout on market price'],
     ['Median post-tax yield', pct(median(withPx.map(r=>r.postYield))), SNAP.profiles[profileIdx].name],
     ['Median FD equivalent', pct(median(withPx.map(r=>r.fdEq))), 'Pre-tax coupon to match'],
@@ -1039,6 +1061,28 @@ function renderKpis(rows){
     `<div class="kpi"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div>` +
     `<div class="n">${esc(n)}</div></div>`).join('');
 }
+/* Some listed securities are held as more than one position (NHAI InvIT in
+   two rounds, Vertis at two entry prices). Every position keeps its own row,
+   because cost base, IRR and yield on cost differ by entry. But a count or a
+   median over the universe has to see each security once, or the one held
+   twice carries double weight. The security is the exchange symbol in the
+   price source, else the instrument name; where it is held twice, the
+   earliest position stands for it. */
+function secKey(name){
+  const m = ((basePrices[name] || {}).src || '').match(/·\s*([A-Z0-9&-]+)\s*·/);
+  return m ? m[1] : name;
+}
+function uniqSec(rows){
+  const best = {};
+  rows.forEach(r => {
+    const k = secKey(r.name), b = best[k];
+    if (!b || r.inst.since < b.inst.since) best[k] = r;
+  });
+  const keep = new Set(Object.values(best));
+  return rows.filter(r => keep.has(r));
+}
+const N_SEC = new Set(SNAP.instruments.map(i => secKey(i.name))).size;
+
 function median(a){
   const b = a.filter(x => x !== null && isFinite(x)).sort((x,y)=>x-y);
   if (!b.length) return null;
@@ -1119,6 +1163,7 @@ function renderMethod(){
     ['Trailing cash yield','Last ' + SNAP.ttmQuarterly + ' declared payouts for a quarterly payer and the last ' + SNAP.ttmAnnual + ' for an annual payer, over the market price. Trailing, not forward: it carries no guided growth in DPU.'],
     ['IRR','XIRR of the dated flows: issue price out at the position date, each payout in on its record date, market price in on the price date. Money and date weighted, so it is the measure to compare across listing dates.'],
     ['Post-tax yield','Each trailing component is taxed at the selected profile effective rate and the net is divided by the market price. The FD equivalent grosses that back up at the profile slab rate.'],
+    ['Income yield','The trailing payout less its return-of-capital component, over the market price. Return of capital is part of the cost coming back, not a return on it, so a trust paying mostly RoC shows a high cash and post-tax yield but a much lower income yield. Compare trusts on the income yield; read the gap to the cash yield as capital being handed back. The post-tax income yield taxes interest, taxable dividend and other income at the profile rate. Read it within a class, not across: a REIT routes most of its rental cash through SPV debt repayment, which is classed as return of capital for tax but is recurring rent, so a REIT income yield understates what the unitholder earns. For an InvIT, whose concession runs down, the RoC is the asset being handed back.'],
     ['Return of capital','Treatment: ' + SNAP.rocTreatment + '. Untaxed on receipt, reduces the cost of acquisition, and the cumulative amount above the issue price is taxed as other income. The capital gains tax that the reduced cost base creates is shown separately rather than buried in the yield.'],
     ['Component split','The DPU announced by the trust is authoritative. Where the disclosed components sum to less than it, the residual is grossed up pro rata on that payout own mix, failing that on the block average mix. The Exceptions tab names every such payout.'],
     ['REITs and InvITs are not one universe', 'A REIT owns rent-producing '
@@ -1230,16 +1275,16 @@ function csvExport(){
     'Price','Price as of','Price source','Payouts','Total distribution',
     'Distribution '+SNAP.priorFy,'Distribution '+SNAP.currentFy,'Trailing distribution',
     'Interest','Return of capital','Dividend','Other income','Taxable share',
-    'MTM return','Pre-tax yield','Yield on cost','52-week low','52-week high',
+    'MTM return','Pre-tax yield','Income yield','RoC share','Yield on cost','52-week low','52-week high',
     '1Y price return','1Y total return','Absolute return','CAGR','IRR pre-tax',
-    'Investor profile','Tax on trailing payout','Post-tax yield','Effective tax rate',
+    'Investor profile','Tax on trailing payout','Post-tax yield','Income yield post-tax','Effective tax rate',
     'FD equivalent','IRR post-tax','Adjusted cost base','CG tax if sold','Holding basis'];
   const q = v => '"' + String(v === null || v === undefined ? '' : v).replace(/"/g,'""') + '"';
   const body = rows.map(r => [r.name, r.inst.asset, r.inst.route, r.inst.since,
     r.inst.issue, r.px, r.asOf, r.src, r.payouts, r.total, r.fyPri, r.fyCur, r.ttm,
-    r.wi, r.wr, r.wv, r.wo, r.taxableShare, r.mtmRet, r.preTaxYield, r.yieldOnCost,
+    r.wi, r.wr, r.wv, r.wo, r.taxableShare, r.mtmRet, r.preTaxYield, r.incomeYield, r.rocShare, r.yieldOnCost,
     r.lo52, r.hi52, r.ret1y, r.tr1y, r.abs, r.cagr, r.irr,
-    prof, r.taxTtm, r.postYield, r.effRate, r.fdEq, r.irrPost, r.adjCost, r.cgTax,
+    prof, r.taxTtm, r.postYield, r.postIncomeYield, r.effRate, r.fdEq, r.irrPost, r.adjCost, r.cgTax,
     r.longTerm ? 'Long term' : 'Short term'].map(q).join(','));
   const blob = new Blob(['\ufeff' + [head.map(q).join(','), ...body].join('\r\n')],
     {type: 'text/csv;charset=utf-8'});
@@ -1515,7 +1560,7 @@ function xlsxExport(){
   const rows = rowsFiltered();
   const stamp = fmtD(SNAP.valuationDate);
   const sub = `Valued ${stamp} · investor profile: ${prof.name} · `
-    + `${rows.length} of ${SNAP.instruments.length} instruments shown · `
+    + `${uniqSec(rows).length} of ${N_SEC} securities shown (${rows.length} positions) · `
     + `built ${new Date().toLocaleString('en-GB')}`;
 
   /* A sheet is a title, a subtitle, a header row and the body. Headers
@@ -1562,6 +1607,7 @@ function xlsxExport(){
     {h: 'Distribution ' + SNAP.currentFy, w: 14},
     {h: 'Trailing distribution', w: 15},
     {h: 'Pre-tax yield', w: 12}, {h: 'Post-tax yield', w: 12},
+    {h: 'Income yield', w: 12},
     {h: 'Yield on cost', w: 12}, {h: 'Absolute return', w: 13},
     {h: 'CAGR', w: 10}, {h: 'IRR pre-tax', w: 11},
     {h: 'IRR post-tax', w: 12}, {h: 'NAV', w: 11},
@@ -1578,7 +1624,7 @@ function xlsxExport(){
       P1(m1 ? m1.priceRet : null), P1(m3 ? m3.priceRet : null),
       P1(r.ret1y), P1(r.tr1y),
       I(r.payouts), M(r.total), M(r.fyPri), M(r.fyCur), M(r.ttm),
-      P2(r.preTaxYield), P2(r.postYield), P2(r.yieldOnCost),
+      P2(r.preTaxYield), P2(r.postYield), P2(r.incomeYield), P2(r.yieldOnCost),
       P1(r.abs), P2(r.cagr), P2(r.irr), P2(r.irrPost), M(r.nav),
       DT(r.inst.navAsOf), I(r.inst.navStale), P1(r.navPrem),
     ];
@@ -1592,7 +1638,9 @@ function xlsxExport(){
     {h: 'of which taxable', w: 14}, {h: 'Other income', w: 12},
     {h: 'RoC taxed', w: 11}, {h: 'Taxable share', w: 12},
     {h: 'Tax on trailing payout', w: 15}, {h: 'Pre-tax yield', w: 12},
-    {h: 'Post-tax yield', w: 12}, {h: 'Effective tax rate', w: 13},
+    {h: 'Post-tax yield', w: 12}, {h: 'RoC share', w: 11},
+    {h: 'Income yield', w: 12}, {h: 'Income yield post-tax', w: 15},
+    {h: 'Effective tax rate', w: 13},
     {h: 'FD equivalent', w: 12}, {h: 'Adjusted cost base', w: 14},
     {h: 'Gain if sold today', w: 14}, {h: 'CG tax if sold', w: 12},
     {h: 'Holding basis', w: 12},
@@ -1603,6 +1651,7 @@ function xlsxExport(){
     return [
       T(r.name), M(r.px), M(r.ttm), M(r.wi), M(r.wr), M(r.wv), M(wvt), M(r.wo),
       M(r.wrt), P1(r.taxableShare), M(r.taxTtm), P2(r.cashYield), P2(r.postYield),
+      P1(r.rocShare), P2(r.incomeYield), P2(r.postIncomeYield),
       P1(r.effRate), P2(r.fdEq), M(r.adjCost), M(r.gain), M(r.cgTax),
       T(r.longTerm ? 'Long term' : 'Short term'),
     ];
@@ -2146,7 +2195,7 @@ function renderTicker(rows){
   const staleRows = rows.filter(r => r.stale !== null && r.stale > SNAP.staleDays);
   const chase = staleRows.filter(r => r.inst.listed !== false).length;
   const items = [
-    ['Instruments', rows.length + ' of ' + SNAP.instruments.length],
+    ['Securities', uniqSec(rows).length + ' of ' + N_SEC],
     ['Payouts', SNAP.ledger.length],
     ['Prices to refresh', chase],
     ['Payouts awaiting entry', due],
@@ -2498,7 +2547,7 @@ function boot(){
   document.getElementById('valPill').textContent =
     'Valued ' + fmtD(SNAP.valuationDate);
   document.getElementById('genLine').textContent =
-    SNAP.instruments.length + ' instruments · ' + SNAP.ledger.length +
+    N_SEC + ' securities in ' + SNAP.instruments.length + ' positions · ' + SNAP.ledger.length +
     ' payouts · model generated ' + new Date(SNAP.generated).toLocaleString('en-GB');
   document.getElementById('profile').innerHTML = SNAP.profiles.map((p, i) =>
     `<option value="${i}">${esc(p.name)}</option>`).join('');
