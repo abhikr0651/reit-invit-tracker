@@ -216,6 +216,38 @@ h2{font:600 21px/1.2 var(--f);margin:0 0 4px;color:var(--blue)}
   font-size:12px;color:var(--ink3);line-height:1.65}
 .hidden{display:none!important}
 
+/* research tabs: forward yield, guidance, operations, rates */
+.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr));margin:22px 0 26px}
+.kpis.k4 .kpi:nth-child(4){border-left:1px solid var(--rule);border-top:0}
+h2.sub{margin:34px 0 4px}
+.lead{font-size:14px;color:var(--ink2);line-height:1.6;max-width:82ch;margin:0 0 14px}
+th.fix{cursor:default}th.lt{text-align:left}
+.controls.hidden + #dataBanner{margin-top:18px}
+td.wraptxt{white-space:normal;text-align:left;min-width:150px;max-width:280px;font-size:13px;line-height:1.45}
+td.src{white-space:normal;text-align:left;min-width:190px;font-size:12px;line-height:1.5}
+td.src .sec{color:var(--bronze);font-size:11px}
+td .nil{color:var(--ink3)}
+small.under{display:block;color:var(--ink2);font-size:11px;font-weight:400;white-space:normal;min-width:110px}
+td.rep{font-weight:400}
+.tag,.res{display:inline-block;font-size:12px;padding:2px 9px;border-radius:20px;background:var(--blue08);color:var(--blue)}
+.tag.bI,.tag.bM{background:var(--gold20);color:var(--bronze)}
+.tag.bR{background:var(--h0);color:var(--ink2)}
+.res{font-weight:600}
+.res.up{background:#E3F2EA;color:var(--up)}.res.dn{background:var(--hn1);color:var(--dn)}
+.dbar{position:relative;display:inline-block;width:90px;height:8px;background:linear-gradient(var(--rule2),var(--rule2)) center/1px 100% no-repeat,var(--blue04);vertical-align:middle;margin-left:9px}
+.dbar i{position:absolute;top:0;height:100%}
+td.barcell .dbar{margin-left:0}
+tr.tot td{font-weight:600;background:var(--blue04)}
+tr.tot td.wraptxt{font-weight:400}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.duo .chart{margin-bottom:18px;min-width:0}
+.plot{position:relative}
+.tip{position:absolute;top:4px;background:#fff;border:1px solid var(--rule2);padding:6px 10px;font-size:12px;color:var(--ink2);pointer-events:none;white-space:nowrap}
+.tip b{color:var(--ink)}.tip i{display:inline-block;width:12px;height:2px;margin-right:6px;vertical-align:middle}
+@media(max-width:1000px){.kpis.k4,.duo{grid-template-columns:repeat(2,minmax(0,1fr))}.kpis.k4 .kpi:nth-child(3){border-left:0}.kpis.k4 .kpi:nth-child(n+3){border-top:1px solid var(--rule)}}
+@media(max-width:800px){.duo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){td.name{min-width:150px;max-width:44vw}th:first-child{min-width:150px}}
+
 /* component bars */
 .bars{display:grid;gap:6px;margin-top:6px}
 .bar{display:grid;grid-template-columns:minmax(130px,30%) 1fr auto;gap:12px;align-items:center;font-size:13.5px}
@@ -327,6 +359,10 @@ h2{font:600 21px/1.2 var(--f);margin:0 0 4px;color:var(--blue)}
 <nav role="tablist"><div class="wrap">
     <button role="tab" aria-selected="true" data-tab="returns">Overview</button>
     <button role="tab" aria-selected="false" data-tab="tax">Post-tax yields</button>
+    <button role="tab" aria-selected="false" data-tab="forward">Forward yield</button>
+    <button role="tab" aria-selected="false" data-tab="guidance">Guidance vs delivery</button>
+    <button role="tab" aria-selected="false" data-tab="operations">Operations</button>
+    <button role="tab" aria-selected="false" data-tab="rates">Interest rates</button>
     <button role="tab" aria-selected="false" data-tab="rank">Ranking</button>
     <button role="tab" aria-selected="false" data-tab="liquidity">Liquidity</button>
     <button role="tab" aria-selected="false" data-tab="split">Payout split</button>
@@ -392,6 +428,84 @@ h2{font:600 21px/1.2 var(--f);margin:0 0 4px;color:var(--blue)}
     <p class="note">FD equivalent is the coupon a taxable fixed deposit would have to
       pay this investor to leave the same cash in hand. Capital gains tax is on a
       notional sale at the current price against the cost base after return of capital.</p>
+  </section>
+
+  <section id="tab-forward" class="hidden">
+    <div class="kpis k4" id="fwdKpis"></div>
+    <h2>Yield on expected distributions</h2>
+    <p class="lead">What each trust says it will pay for FY27 (April 2026 to March 2027), divided by today&rsquo;s price.
+      Where a range is given, the midpoint is used. Trusts that give no guidance are shown at the pace of this
+      year&rsquo;s payouts so far, and labelled as such. All figures are before tax.</p>
+    <div class="scroll"><table id="tblForward"></table></div>
+    <p class="note">No trust has issued formal FY28 guidance yet; most do so with their annual results in April and May. The FY28
+      column holds only IPO projections and management remarks. PowerGrid InvIT has given no FY28 figure and has warned that
+      its FY28 revenue will fall by 22&ndash;23%, so its FY27 yield should not be carried forward.
+      A run-rate is this year&rsquo;s payouts averaged and multiplied by four; Nxt-Infra&rsquo;s swing widely from quarter
+      to quarter, which makes its figure unreliable. The yield counts every rupee paid, including returned capital, which is why
+      Energy Infra looks so high; the income yield on the Post-tax yields tab strips that out.</p>
+  </section>
+
+  <section id="tab-guidance" class="hidden">
+    <div class="kpis k4" id="gdKpis"></div>
+    <h2>Completed years</h2>
+    <p class="lead">The distribution each trust guided to at the start of the year, against what it then paid. Beat and missed
+      mean more than 0.5% outside the guided range.</p>
+    <div class="scroll"><table id="tblGuidePast"></table></div>
+    <h2 class="sub">FY27 so far</h2>
+    <p class="lead">An even pace would be a quarter of the year&rsquo;s guidance in each payout. Many trusts pay more in the second
+      half, so a small shortfall at this stage is not a warning by itself.</p>
+    <div class="scroll"><table id="tblGuideNow"></table></div>
+    <h2 class="sub">Net operating income</h2>
+    <p class="lead">Only Embassy and Nexus were found to give income guidance that can be checked against a result.</p>
+    <div class="scroll"><table id="tblNoi"></table></div>
+    <p class="note">Payouts are matched to the year they were earned in: one with a record date in April to June settles the
+      January to March quarter and belongs to the year before. The Payout history tab uses the record date instead, so its
+      yearly totals differ. Past guidance was not found for Cube, Anzen, IRB, Citius and Anantam, or for Embassy
+      before FY23. Mindspace, Brookfield and Vertis do not give a yearly figure.</p>
+  </section>
+
+  <section id="tab-operations" class="hidden">
+    <h2 style="margin-top:26px">REITs at 30 September 2026</h2>
+    <p class="lead">Trusts publish these figures once a quarter, so this is the latest that exists rather than a live feed.
+      Rental yield is the latest quarter&rsquo;s net operating income, multiplied by four, over the value of the portfolio.</p>
+    <div class="scroll"><table id="tblReitOps"></table></div>
+    <h2 class="sub">Occupancy trend</h2>
+    <p class="lead">Each trust defines occupancy its own way, so compare a row with itself rather than with the others.</p>
+    <div class="scroll"><table id="tblOcc"></table></div>
+    <h2 class="sub">Rent, asset value and rental yield over time</h2>
+    <p class="lead">Rents are per square foot per month. Mindspace and Bagmane are missing because no comparable earlier figures were collected.</p>
+    <div class="scroll"><table id="tblTrend"></table></div>
+    <h2 class="sub">Mark-to-market: indicated against achieved</h2>
+    <p class="lead">Mark-to-market is how far market rent sits above the rent tenants pay now. It becomes income only when a lease
+      expires and is re-let, so the test is the uplift achieved on space actually re-let.</p>
+    <div class="scroll"><table id="tblMtm"></table></div>
+    <h2 class="sub">Assets added</h2>
+    <div class="scroll"><table id="tblAdded"></table></div>
+    <h2 class="sub">InvITs</h2>
+    <p class="lead">Occupancy and rent do not apply to roads and power lines. The equivalents are traffic and toll growth, or the share
+      of time a line was available. NDR owns warehouses, so it does report occupancy.</p>
+    <div class="scroll"><table id="tblInvitOps"></table></div>
+    <p class="note">Asset values are as each trust or report states them and mix valuation methods. No current operating figures
+      were collected for PowerGrid, Energy Infra, SHREM, Nxt-Infra or Roadstar.</p>
+  </section>
+
+  <section id="tab-rates" class="hidden">
+    <div class="kpis k4" id="rateKpis"></div>
+    <h2>Do prices move with interest rates?</h2>
+    <p class="lead" id="rateRead"></p>
+    <div class="duo">
+      <div class="chart"><h4>India 10-year government bond yield</h4><div class="cnote">Monthly</div><div class="plot" id="chGsec"></div></div>
+      <div class="chart"><h4>Average unit price</h4><div class="cnote">First month = 100, equal weight, excluding distributions</div><div class="plot" id="chBasket"></div></div>
+    </div>
+    <div class="scroll"><table id="tblRates"></table></div>
+    <p class="note">Correlation runs from &minus;1 to +1. A negative figure means the price tended to fall in months when the bond yield
+      rose. It compares month-on-month changes, not levels, and is worked out twice because the source does not say
+      whether its monthly yield is an average or a month-end figure. &ldquo;Could be chance&rdquo; means it falls short of the usual 5%
+      test. Across this many instruments, one or two will pass by luck. Price history starts in September 2025.
+      Yield source: <a href="https://fred.stlouisfed.org/series/INDIRLTLT01STM" target="_blank" rel="noopener">FRED / OECD</a>.
+      The RBI raised its policy rate from 5.50% to
+      <a href="https://taxguru.in/rbi/rbi-raises-repo-rate-6-percent-december-2026-mpc-meeting.html" target="_blank" rel="noopener">6.00% on 4 December 2026</a>,
+      after the last month shown.</p>
   </section>
 
   <section id="tab-split" class="hidden">
@@ -1185,6 +1299,7 @@ function renderMethod(){
   const b = [
     ['Distribution attribution','A payout belongs to an instrument when its record date falls on or after that instrument position date, so a payout declared before the position was taken is excluded and a payout history shared by two tranches is allocated to each correctly.'],
     ['Trailing cash yield','Last ' + SNAP.ttmQuarterly + ' declared payouts for a quarterly payer and the last ' + SNAP.ttmAnnual + ' for an annual payer, over the market price. Trailing, not forward: it carries no guided growth in DPU.'],
+    ['Forward yield and guidance','Collected by hand from trust presentations, call transcripts and offer-document notes up to ' + fmtD(RES_ASOF) + ', and not updated by the daily price refresh; only the price side moves. Each figure links to its source, and anything not from the trust itself is marked secondary. Guidance is a trust stating an intention, not a commitment.'],
     ['IRR','XIRR of the dated flows: issue price out at the position date, each payout in on its record date, market price in on the price date. Money and date weighted, so it is the measure to compare across listing dates.'],
     ['Post-tax yield','Each trailing component is taxed at the selected profile effective rate and the net is divided by the market price. The FD equivalent grosses that back up at the profile slab rate.'],
     ['Income yield','The trailing payout less its return-of-capital component, over the market price. Return of capital is part of the cost coming back, not a return on it, so a trust paying mostly RoC shows a high cash and post-tax yield but a much lower income yield. Compare trusts on the income yield; read the gap to the cash yield as capital being handed back. The post-tax income yield taxes interest, taxable dividend and other income at the profile rate. Read it within a class, not across: a REIT routes most of its rental cash through SPV debt repayment, which is classed as return of capital for tax but is recurring rent, so a REIT income yield understates what the unitholder earns. For an InvIT, whose concession runs down, the RoC is the asset being handed back.'],
@@ -2269,6 +2384,479 @@ function renderHistory(rows){
     b.onclick = () => openDrawer(b.dataset.open));
 }
 
+/* ==== RESEARCH BLOCK START ====
+   Hand-collected disclosures behind the Forward yield, Guidance vs delivery,
+   Operations and Interest rates tabs. Not produced by the engine: when the
+   page is regenerated this block, the four sections and the four nav buttons
+   have to be carried over (see tracker-changes.patch).
+   Every figure names a source. p:1 is the trust's own document or the
+   official data series; p:0 is a transcript, broker note or news report. */
+const RES_ASOF = '2026-12-22';
+const SRC = {
+  emb27: ['Embassy Q2 FY27 presentation', 'https://www.embassyofficeparks.com/wp-content/uploads/2026/10/Earnings-Presentation-Q2-FY27_VF.pdf', 1],
+  emb25: ['Embassy Q4 FY25 presentation', 'https://eopwebsvr.blob.core.windows.net/media/filer_public/28/de/28de57e0-1e9b-4137-bf6e-7701de412bb6/earnings_presentation_q4_fy25.pdf', 1],
+  emb24: ['Embassy Q4 FY24 presentation', 'https://eopwebsvr.blob.core.windows.net/media/filer_public/a1/70/a170a60a-e1c9-4439-b04b-3813e25ba675/earnings_presentation_q4_fy24.pdf', 1],
+  emb22: ['Embassy Q4 FY22 materials', 'https://eopwebsvr.blob.core.windows.net/media/filer_public/88/35/883513dc-6357-4ea7-8ff2-f8d94a07c6be/earnings_materials_q4_fy22_vf.pdf', 1],
+  emb22t: ['Embassy Q4 FY22 call', 'https://eopwebsvr.blob.core.windows.net/media/filer_public/52/e4/52e47bbb-bc39-43ea-851d-f135cb53f809/transcript_embassy_reit_earnings_call_q4_fy22.pdf', 1],
+  nx24: ['Nexus Q4 FY24 update', 'https://www.nexusselecttrust.com/resources/assets/pdf/Earnings-Update-Q4-FY24.pdf', 1],
+  nx25: ['Nexus Q4 FY25 call', 'https://www.nexusselecttrust.com/resources/assets/pdf/Earning-Call-Transcript_Q4-FY25_vf.pdf', 1],
+  nx26: ['Nexus Q4 FY26 presentation', 'https://www.nexusselecttrust.com/resources/assets/pdf/Nexus-Select-Trust-Mar-26-v23.pdf', 1],
+  nx27: ['Nexus Q2 FY27 update', 'https://www.nexusselecttrust.com/resources/assets/pdf/Earnings-Update-Q2-FY27.pdf', 1],
+  mind: ['Mindspace Q2 FY27 presentation', 'https://www.mindspacereit.com/wp-content/uploads/2026/11/Investor-Presentation_Q2-FY27.pdf', 1],
+  bi27: ['Brookfield Q2 FY27 presentation', 'https://files.brookfieldindiareit.in/Earnings_Presentation_6749851393.pdf', 1],
+  bi26: ['Brookfield Q4 FY26 presentation', 'https://files.brookfieldindiareit.in/BIRET_Q4_FY_2026_Investor_Presentation_d39ed0af9f.pdf', 1],
+  krt27: ['KRT Q2 FY27 call', 'https://stockanalysis.com/quote/nse/KRT/transcripts/761421-q2-26-27/', 0],
+  krt26: ['KRT Q4 FY26 call', 'https://stockanalysis.com/quote/nse/KRT/transcripts/761165-q4-25-26/', 0],
+  krt25: ['KRT Q2 FY26 call', 'https://stockanalysis.com/quote/nse/KRT/transcripts/761269-q2-25-26/', 0],
+  krtipo: ['KRT IPO note (Geojit)', 'https://www.chittorgarh.net/reports/ipo_notes/geojit-securities_knowledge-realty-trust_ipo-note.pdf', 0],
+  bag: ['Bagmane Q2 FY27 call', 'https://www.investing.com/news/transcripts/earnings-call-transcript-bagmane-prime-office-reit-posts-strong-q2-fy27-leasing-93CH-4994429', 0],
+  bagipo: ['Bagmane IPO note (SBI Securities)', 'https://www.sbisecurities.in/fileserver/research/reports/Bagmane%20Prime%20Office%20REIT%20_IPO%20Note.pdf', 0],
+  ig27: ['IndiGrid Q1 FY27 presentation', 'https://www.indigrid.co.in/wp-content/uploads/2026/08/Presentation.pdf', 1],
+  ig25: ['IndiGrid FY25 release', 'https://www.indigrid.co.in/wp-content/uploads/2024/07/5.-Earnings-Release.pdf', 1],
+  ig24: ['IndiGrid July 2023 release', 'https://www.indigrid.co.in/wp-content/uploads/2023/07/Earnings-Release.pdf', 1],
+  ig23: ['SolarQuarter, Jan 2023', 'https://solarquarter.com/2023/01/27/indigrid-reports-another-quarter-of-robust-performance-on-track-to-deliver-fy23-dpu-guidance-of-%E2%82%B9-13-20/', 0],
+  pg26: ['PGInvIT Aug 2025 call', 'https://www.pginvit.in/uploads/38424589-8888-4dab-808f-f58116214c7e/ICICISec-PowerGridINVIT-Aug08-2025.pdf', 1],
+  pg25: ['PGInvIT Q2 FY25 call', 'https://www.pginvit.in/uploads/1b1a881f-aab8-4d8f-ba80-9dbf7ec1e081/Conference_Call_-_Text_Transcript-on_Q2_&_H1_FY25.pdf', 1],
+  pg24: ['PGInvIT Q2 FY24 call', 'https://www.pginvit.in/uploads/cb5aaf3b-f3f1-4891-9c65-a2ffe9450c4c/ConferenceCallTextTranscriptQ2andH1FY24.pdf', 1],
+  pg27: ['PGInvIT Nov 2026 call report', 'https://www.multibagg.ai/market-pulse/articles/pginvit-fy28-revenue-acquisition-outlook-cmxbo82qb001t2rpnq0hb23xt', 0],
+  pg23: ['PGInvIT Q3 FY23 call', 'https://alphastreet.com/india/powergrid-infrastructure-investment-trust-pginvit-q3-fy23-earnings-concall-transcript/', 0],
+  cube27: ['Cube FY27 guidance report', 'https://www.multibagg.ai/market-pulse/articles/cube-highways-trust-fy27-guidance-concall-cmvvbdqvm00gx2klzlgeer8fo', 0],
+  cube26: ['Cube Q4 FY26 presentation', 'https://www.cubehighwaystrust.com/uploads/Q4_FY_2026_Investor_Presentation_26052026.pdf', 1],
+  ind27: ['Indus Q4 FY26 call', 'https://stockanalysis.com/quote/nse/INDUSINVIT/transcripts/737399-transcript/', 0],
+  ind27q2: ['Indus Q2 FY27 call', 'https://stockanalysis.com/quote/nse/INDUSINVIT/transcripts/737756-q2-26-27/', 0],
+  ind25: ['Indus Q4 FY25 call', 'https://stockanalysis.com/quote/nse/INDUSINVIT/transcripts/737403-q4-24-25/', 0],
+  cap25: ['Capital Infra press release, May 2025', 'https://www.capitalinfratrust.com/pdf/Capital%20Infra%20Trust_Press%20release.pdf', 1],
+  cap26: ['Capital Infra Q4 FY26 call', 'https://stockanalysis.com/quote/nse/CAPINVIT/transcripts/737068-transcript/', 0],
+  cap27: ['Capital Infra Q2 FY27 call', 'https://stockanalysis.com/quote/nse/CAPINVIT/transcripts/737088-q2-26-27/', 0],
+  irb: ['IRB InvIT Q1 FY27 call summary', 'https://www.investorstack.in/earnings-calls/irbinvit', 0],
+  anz: ['Anzen FY27 projection report', 'https://www.whalesbook.com/corporate-news/English/energy/Anzen-India-Energy-Yield-Plus-Trust-announces-Q4-FY26-distribution-of-indian-rupee275-projects-FY27-DPU-at-indian-rupee1200/6a1d7b908133c0299542061e', 0],
+  anzops: ['Anzen Q2 FY27 presentation report', 'https://www.multibagg.ai/market-pulse/articles/anzen-invit-aum-income-growth-ppt-cmw3fqxev00d42mphwprt3pgh', 0],
+  ana: ['Anantam FY27 DPU report', 'https://www.multibagg.ai/market-pulse/articles/anantam-fy27-dpu-collections-ppt-cmxea68we000132s05oywjybg', 0],
+  cit: ['Citius valuation report', 'https://www.multibagg.ai/market-pulse/articles/citius-transnet-valuation-september-2026-ppt-cmw57axgc000f2bnr2zbk4tno', 0],
+  ver: ['Free Press Journal, Nov 2026', 'https://www.freepressjournal.in/business/vertis-infrastructure-trust-gains-momentum-in-q2-with-1074-crore-revenue-toll-collections-jump-133-on-rising-traffic', 0],
+  ndr: ['NDR IPO review (Jainam)', 'https://www.jainam.in/wp-content/uploads/2026/12/IPO-Review-NDR-InvIT-Trust-Dec-2026.pdf', 0],
+  nhit: ['NHIT Q2 FY27 report', 'https://www.multibagg.ai/market-pulse/articles/nhit-q2-round-five-revenue-ppt-cmww7fhhb00072xlb505ziwm2', 0],
+  raaj: ['Raajmarg NAV report', 'https://www.multibagg.ai/market-pulse/articles/raajmarg-invit-nav-rises-announcement-cmw3h426y00hj2mphfs7hkgua', 0],
+  fred: ['FRED / OECD, India 10-year yield', 'https://fred.stlouisfed.org/series/INDIRLTLT01STM', 1],
+};
+
+const R_EMB = 'Embassy Office Parks REIT', R_MIN = 'Mindspace Business Parks REIT',
+  R_BIR = 'Brookfield India Real Estate Trust', R_NXS = 'Nexus Select Trust',
+  R_KRT = 'Knowledge Realty Trust', R_BAG = 'Bagmane Prime Office REIT',
+  V_IG = 'IndiGrid InvIT', V_PG = 'PowerGrid InvIT', V_CUB = 'Cube Highways Trust',
+  V_IND = 'Indus Infra Trust', V_CAP = 'Capital Infra Trust', V_IRB = 'IRB InvIT Fund',
+  V_ANZ = 'Anzen India Energy Trust', V_ANA = 'Anantam Highways Trust',
+  V_CIT = 'Citius Transnet InvIT';
+
+/* Distribution guidance, rupees per unit, for the year the payout was earned.
+   lo/hi is the guidance given at the start of the year; now is a later
+   revision. share scales a full-year projection to the part of the year the
+   trust was listed. basis: G trust guidance, M management remark, I IPO
+   projection. */
+const GUIDE = [
+  [R_EMB,'FY23',20.62,22.79,'G','emb22t'],
+  [R_EMB,'FY24',20.47,22.05,'G','emb24',{note:'Guided as ₹19.4–20.9 billion in total; converted here using the 94.8 crore units implied by the actual payout.'}],
+  [R_EMB,'FY25',22.40,23.10,'G','emb24'],
+  [R_EMB,'FY26',24.50,26.00,'G','emb25'],
+  [R_EMB,'FY27',27.00,28.60,'G','emb27'],
+  [R_NXS,'FY24',8.00,8.00,'I','nx24',{share:318/366, note:'Full-year IPO projection of ₹8.00, scaled to the 318 days from listing on 19 May 2023.'}],
+  [R_NXS,'FY25',8.70,8.80,'G','nx24'],
+  [R_NXS,'FY26',9.10,9.20,'G','nx26',{note:'The trust reports this as achieved: ₹9.081 rounds to the bottom of its range.'}],
+  [R_NXS,'FY27',9.80,10.00,'G','nx26'],
+  [R_KRT,'FY26',6.20,6.20,'I','krtipo',{share:0.75, note:'Full-year IPO projection of ₹6.20, scaled to the three quarters paid after listing.'}],
+  [R_KRT,'FY27',7.00,7.00,'I','krtipo',{note:'The trust does not guide, but says its IPO projection remains the benchmark.'}],
+  [R_BAG,'FY27',6.16,6.16,'I','bagipo'],
+  [V_IG,'FY23',13.20,13.20,'G','ig23'],
+  [V_IG,'FY24',13.80,13.80,'G','ig24'],
+  [V_IG,'FY25',15.00,15.00,'G','ig25'],
+  [V_IG,'FY26',16.00,16.00,'G','ig25'],
+  [V_IG,'FY27',16.48,16.48,'G','ig27'],
+  [V_PG,'FY23',12,12,'G','pg23'],
+  [V_PG,'FY24',12,12,'G','pg24'],
+  [V_PG,'FY25',12,12,'G','pg25'],
+  [V_PG,'FY26',12,12,'G','pg26'],
+  [V_PG,'FY27',12,12,'G','pg27'],
+  [V_CUB,'FY27',14.00,14.00,'G','cube27',{now:[15.50,15.50], note:'Raised twice: ₹14.00 to ₹14.50, then ₹15.50 in October 2026.'}],
+  [V_IND,'FY25',11.50,11.50,'I','ind25',{loose:1, note:'Given at the IPO; the trust does not state which year it covers. Shown against FY25, the first full year, and left out of the totals.'}],
+  [V_IND,'FY26',12.50,12.50,'G','ind25'],
+  [V_IND,'FY27',14.00,14.00,'G','ind27',{note:'Described by the trust as a minimum.'}],
+  [V_CAP,'FY26',14.60,14.60,'G','cap25'],
+  [V_CAP,'FY27',9.00,9.25,'G','cap26',{note:'Based on the 12 assets held in March 2026, with no acquisitions assumed.'}],
+  [V_IRB,'FY27',6.50,6.50,'M','irb'],
+  [V_ANZ,'FY27',12,12,'G','anz'],
+  [V_ANA,'FY27',10.75,10.75,'M','ana'],
+  [V_CIT,'FY27',9.50,9.50,'M','cit'],
+].map(a => Object.assign({inst:a[0], fy:a[1], lo:a[2], hi:a[3], basis:a[4], src:a[5]}, a[6] || {}));
+const BASIS = {G:'Trust guidance', M:'Management remark', I:'IPO projection', R:'No guidance: run-rate'};
+
+/* What has been said about FY28. None of it is formal guidance. */
+const NEXT_FY = {
+  [R_KRT]: [7.50,7.50,'IPO projection','krtipo'],
+  [R_BAG]: [6.43,6.43,'IPO projection','bagipo'],
+  [V_IRB]: [6.90,7.00,'Management remark','irb'],
+  [V_CAP]: [9.58,10.04,'CEO: 5–10% above FY27','cap27'],
+};
+const NO_GUIDE = {
+  'Energy Infra Trust': 'No guidance found. More than half of the payout is returned capital',
+  [R_MIN]: 'States that it does not guide',
+  [R_BIR]: 'Guides only to 7–8% medium-term growth',
+  'Vertis Infrastructure Trust': 'Declined to guide for FY27',
+  'Vertis Infra Trust (KKR)': 'Declined to guide for FY27',
+};
+
+/* Net operating income guidance, rupees crore */
+const NOI_GUIDE = [
+  [R_EMB,'FY23',2567.9,2838.2,2766.3,'emb22t'], [R_EMB,'FY24',2920,3140,2981.9,'emb24'],
+  [R_EMB,'FY25',3210,3350,3283.5,'emb24'], [R_EMB,'FY26',3590,3810,3760,'emb25'],
+  [R_NXS,'FY26',1940,1960,1929.6,'nx26'],
+];
+
+/* REIT operations, 30 September 2026. occ %, rents Rs/sq ft/month,
+   noi = latest quarter Rs crore, gav Rs crore */
+const REIT_OPS = [
+  {n:R_EMB, occ:90, occT:'by area; 93% by value', area:'44.2 msf', rent:96, mkt:106, noi:1069, gav:73990, nav:524.74, src:'emb27',
+   yn:'Asset value includes buildings under construction and half of Embassy GolfLinks, whose income is not in NOI. Leaving out GolfLinks gives about 6.2%.'},
+  {n:R_MIN, occ:93.8, occT:'committed, with new acquisitions; 96.1% without', area:'37.7 msf', rent:81.5, mkt:100.1, noi:836.1, gav:55200, nav:565.1, src:'mind'},
+  {n:R_BIR, occ:93, occT:'committed', area:'32.9 msf', rent:107, mkt:null, noi:907.3, gav:60400, nav:392, src:'bi27',
+   yn:'NOI includes ₹140 crore from the North Commercial Portfolio, which the trust reports separately but counts in asset value.'},
+  {n:R_NXS, occ:97, occT:'leased; 94% trading', area:'10.7 msf', rent:null, mkt:null, noi:504, gav:31769, nav:172, src:'nx27'},
+  {n:R_KRT, occ:93, occT:'committed; 94% by value', area:null, rent:101, mkt:null, noi:1140, gav:68863, nav:127, src:'krt27'},
+  {n:R_BAG, occ:99, occT:'committed', area:'16.7 msf', rent:112, mkt:null, noi:684.4, gav:41600, nav:113.6, src:'bag'},
+];
+const OCC_DATES = ['Mar-24','Sep-24','Mar-25','Sep-25','Mar-26','Jun-26','Sep-26'];
+const OCC = [
+  [R_EMB,[85,87,87,null,90,null,90],'By area',['emb24','emb25','emb27']],
+  [R_MIN,[null,91.7,93.0,93.8,95.7,92.1,93.8],'Committed. June 2026 fell because half-let buildings were acquired',['mind']],
+  [R_BIR,[null,null,88,90,93,93,93],'Committed',['bi26','bi27']],
+  [R_NXS,[97.6,null,97.2,null,97,null,97],'Leased',['nx24','nx26','nx27']],
+  [R_KRT,[null,null,91.4,92,92,null,93],'Committed',['krtipo','krt25','krt26','krt27']],
+  [R_BAG,[null,null,null,null,null,98.7,99.0],'Committed',['bag']],
+];
+/* trust, date, in-place rent, market rent, GAV Rs cr, NAV, NOI yield, source */
+const TREND = [
+  [R_EMB,'Mar-22',75,93,49008,393.90,2491/49007.8,'emb22'],
+  [R_EMB,'Mar-24',87,96,55501,401.59,2982.4/55500.5,'emb24'],
+  [R_EMB,'Mar-25',92,96,61163,423.22,3283.5/61163.2,'emb25'],
+  [R_EMB,'Sep-26',96,106,73990,524.74,1069*4/73990,'emb27'],
+  [R_BIR,'Mar-25',null,null,38000,null,null,'bi26'],
+  [R_BIR,'Mar-26',null,null,56500,387,null,'bi26'],
+  [R_BIR,'Sep-26',107,null,60400,392,907.3*4/60400,'bi27'],
+  [R_NXS,'Mar-24',null,null,null,145,null,'nx24'],
+  [R_NXS,'Mar-26',null,null,30600,164,1929.6/30600,'nx26'],
+  [R_NXS,'Sep-26',null,null,31769,172,504*4/31769,'nx27'],
+  [R_KRT,'Sep-25',94,null,64600,118,null,'krt25'],
+  [R_KRT,'Sep-26',101,null,68863,127,1140*4/68863,'krt27'],
+];
+/* trust, period, potential text, potential %, delivered text, delivered %, note, sources */
+const MTM = [
+  [R_EMB,'FY25','33% on leases expiring in the year',33,'37% on re-let space, 11% on renewals',null,'Beat on new tenants, short on renewals; the trust gives no combined figure',['emb24','emb25']],
+  [R_EMB,'FY27 H1','10% portfolio, 14% on leases expiring to FY30',10,'Not disclosed; Q2 new leases were 9% above market',null,'Premium to market is not the same as uplift over the old rent',['emb27']],
+  [R_MIN,'FY27 H1','22.8% portfolio',22.8,'16.3% (24.0% in Q2)',16.3,'23.3% average since listing',['mind']],
+  [R_BIR,'FY27 H1','9% on leases expiring in FY27',9,'14% on expired and renewed space',14,'The Q2 re-leasing spread alone was 16%',['bi26','bi27']],
+  [R_NXS,'FY25','20%+',20,'20%+',20,'',['nx24','nx26']],
+  [R_NXS,'FY26','20%+',20,'18%',18,'',['nx26']],
+  [R_NXS,'FY27 H1','20%+',20,'22% (25% in Q2)',22,'',['nx26','nx27']],
+  [R_KRT,'FY26','22% (Sep 2025)',22,'26%',26,'',['krt25','krt26']],
+  [R_KRT,'FY27 Q2','25%',25,'24%',24,'Hyderabad is about 41%',['krt26','krt27']],
+  [R_BAG,'FY27 H1','17.6% at IPO',17.6,'11% (9% in Q2)',11,'',['bagipo','bag']],
+];
+const ADDED = [
+  [R_EMB,'Jun 2024','Embassy Splendid TechZone, Chennai (5.0 msf)','emb25'],
+  [R_EMB,'FY27 H1','0.6 msf block delivered in Chennai; retail space at FIFC, Mumbai','emb27'],
+  [R_MIN,'Since mid-2025','Square 110 Hyderabad, Ascent Worli, Square Avenue 98, Commerzone Pallikaranai and One Radial (Chennai), and smaller blocks','mind'],
+  [R_BIR,'Dec 2025','Ecoworld, Bengaluru','bi26'],
+  [R_BIR,'Sep 2026','GBKC floors, Mumbai (0.26 msf)','bi27'],
+  [R_NXS,'FY25–FY26','Vega City Bengaluru; MBD complex, Ludhiana','nx25'],
+  [R_NXS,'2026','Diamond Plaza, Kolkata','nx27'],
+  [V_CUB,'FY24 to FY26','From 18 to 27 assets','cube26'],
+  [V_IND,'FY27 Q2','Road assets from KNR and ULCCS; now 17 assets','ind27q2'],
+  [V_CAP,'FY27','Six assets for about ₹2,781 crore, taking it from 12 to 18','cap27'],
+  [V_IRB,'FY27','Two acquisitions agreed, about ₹4,600 crore','irb'],
+  ['NHAI InvIT (Round 1)','Apr 2026','Round 5 road assets (₹138 crore of Q2 revenue)','nhit'],
+];
+/* assets, AUM Rs cr now, earlier AUM text, operating measure, NAV, source */
+const INVIT_OPS = [
+  [V_IG,'21 transmission and storage projects, plus solar',34041,'22,900 in mid-2023','Availability 99.64% (Q1 FY27)',null,'Jun 2026','ig27'],
+  [V_CUB,'27',36200,'32,266 in Mar 2025','Q2 traffic +11.6%, toll revenue +13.6%',145.77,'Sep 2026; NAV Mar 2026',['cube27','cube26']],
+  ['Vertis Infrastructure Trust','27',27064,null,'Q2 traffic +11.3%, toll revenue +13.3%',null,'Sep 2026','ver'],
+  [V_IRB,'10',18000,null,'Toll revenue +8% like for like',null,'Jun 2026','irb'],
+  [V_IND,'17',12862,null,'Annuity roads: 995 km, no traffic risk',134.85,'Sep 2026','ind27q2'],
+  [V_CIT,null,11147,'11,968 in Mar 2026','Q1 traffic +5.5%, revenue +6.2%',null,'Sep 2026','cit'],
+  ['Raajmarg Infra Invest Trust',null,10438,null,null,110.12,'Sep 2026','raaj'],
+  [V_ANZ,'16',8650,'6,560 in Mar 2026','Availability 100%',129.61,'Sep 2026','anzops'],
+  [V_CAP,'12, with six more being added',6489,'About 9,410 with the six','Annuity roads, no traffic risk',73.10,'Sep 2026','cap27'],
+  [V_ANA,'7',4163,null,'Annuity roads, no traffic risk',null,'Sep 2026','ana'],
+  ['NHAI InvIT (Round 1)',null,null,null,'Q2 revenue +28% (+14% without Round 5)',160.70,'Sep 2026','nhit'],
+  ['NDR InvIT Trust','24.0 msf of warehouses',null,null,'Occupancy 99.1%; rent ₹20.97 against ₹25.50 market',141.40,'Sep 2026','ndr'],
+];
+/* India 10-year government bond yield, monthly, per cent */
+const GSEC = {'2025-01':6.758,'2025-02':6.7325,'2025-03':6.6825,'2025-04':6.455,'2025-05':6.272,
+  '2025-06':6.3075,'2025-07':6.35,'2025-08':6.522,'2025-09':6.585,'2025-10':6.482,'2025-11':6.5375,
+  '2025-12':6.6325,'2026-01':6.732,'2026-02':6.77,'2026-03':6.84,'2026-04':7.05,'2026-05':7.02,
+  '2026-06':6.89,'2026-07':6.78,'2026-08':6.84,'2026-09':7.06,'2026-10':7.39,'2026-11':7.28};
+const GSEC_M = Object.keys(GSEC).sort(), GSEC_LAST = GSEC_M[GSEC_M.length - 1];
+const mName = m => MON[+m.slice(5) - 1] + '-' + m.slice(2, 4);
+
+/* ---------- shared pieces ---------- */
+const srcLink = k => { const s = SRC[k];
+  return `<a href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`
+    + (s[2] ? '' : ' <span class="sec" title="A transcript, broker note or news report, not the trust’s own document">secondary</span>'); };
+const srcCell = ks => `<td class="src">${(Array.isArray(ks) ? ks : [ks]).map(srcLink).join('<br>')}</td>`;
+const openCell = (n, sub) => `<td class="name"><button type="button" data-open="${esc(n)}">${
+  esc(n.replace(' (Round 1)', ''))}</button>${sub ? `<small>${esc(sub)}</small>` : ''}</td>`;
+const txt = s => `<td class="wraptxt">${s ? esc(s) : '<span class="nil">Not found</span>'}</td>`;
+const num = (v, f, cls) => `<td class="num${cls ? ' ' + cls : ''}">${
+  v === null || v === undefined || !isFinite(v) ? '<span class="nil">—</span>' : f(v)}</td>`;
+const sgn = (x, n = 1) => (Math.abs(x * 100) < 0.5 / 10 ** n ? '' : x > 0 ? '+' : '−') + Math.abs(x * 100).toFixed(n) + '%';
+const pp = (x, n = 2) => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x * 100).toFixed(n) + ' pp';
+const rng = (a, b, n = 2) => a === b ? rs(a, n) : rs(a, n) + '–' + rs(b, n);
+const LEFT = new Set(['Source','Note','Reading','Uplift indicated','Uplift achieved','What was added','Assets','At other dates (₹ cr)','Operating measure','As of']);
+function fill(id, head, body){
+  const el = document.getElementById(id);
+  el.innerHTML = '<thead><tr>' + head.map(h => `<th class="fix${LEFT.has(h) ? ' lt' : ''}">${esc(h)}</th>`).join('')
+    + '</tr></thead><tbody>' + body + '</tbody>';
+  el.querySelectorAll('button[data-open]').forEach(b => b.onclick = () => openDrawer(b.dataset.open));
+}
+const band = (label, n) => `<tr class="g"><td class="grp" colspan="${n}">${label}</td></tr>`;
+const byClass = (rows, n, f) => ['REIT','InvIT'].map(c => {
+  const g = rows.filter(r => (byInst[r.name || r.inst || r[0]] || {}).asset === c);
+  return g.length ? band(c + 's', n) + g.map(f).join('') : '';
+}).join('');
+
+/* The financial year a payout was earned in. Trusts declare a quarter after
+   it ends, so a record date in April to June settles January to March, the
+   last quarter of the year before. The ledger's own fy is by record date. */
+function earnedFy(r){
+  if (r.inst === V_CAP && r.d === '2025-06-03' && r.t < 5) return 'FY26';
+  const y = +r.d.slice(0, 4), m = +r.d.slice(5, 7);
+  const end = m >= 7 ? y + 1 : m >= 4 ? y : y;
+  return 'FY' + String(end).slice(2);
+}
+const earned = (name, fy) => (ledgerBy[name] || []).filter(r => earnedFy(r) === fy);
+const CUR = SNAP.currentFy;
+
+/* ---------- forward yield ---------- */
+function forwardRows(){
+  return uniqSec(SNAP.instruments.map(i => compute(i.name)))
+    .filter(r => r.px !== null && r.inst.listed).map(r => {
+    const g = GUIDE.find(x => x.inst === r.name && x.fy === CUR);
+    const paid = earned(r.name, CUR), sum = paid.reduce((s, x) => s + x.t, 0);
+    let lo = null, hi = null, basis = 'R', src = null, note = NO_GUIDE[r.name] || 'No guidance found';
+    if (g){ [lo, hi] = g.now || [g.lo, g.hi]; basis = g.basis; src = g.src; note = g.note || ''; }
+    else if (paid.length && r.inst.freq === 'quarterly') lo = hi = sum * 4 / paid.length;
+    const mid = lo === null ? null : (lo + hi) / 2, nx = NEXT_FY[r.name];
+    return {name:r.name, r, lo, hi, mid, basis, src, note, n:paid.length, paid:sum,
+      fwd: mid === null ? null : mid / r.px, nx,
+      nxt: nx ? (nx[0] + nx[1]) / 2 / r.px : null};
+  }).sort((a, b) => (a.basis === 'R') - (b.basis === 'R') || (b.fwd || 0) - (a.fwd || 0));
+}
+function renderForward(){
+  const rows = forwardRows(), g10 = GSEC[GSEC_LAST] / 100;
+  const med = (c, all) => median(rows.filter(r => r.r.inst.asset === c && r.fwd !== null
+    && (all || r.basis !== 'R')).map(r => r.fwd));
+  const nG = rows.filter(r => r.basis !== 'R').length;
+  document.getElementById('fwdKpis').innerHTML = [
+    ['REIT median', pct(med('REIT')), 'on FY27 guidance'],
+    ['InvIT median', pct(med('InvIT')), 'on FY27 guidance'],
+    ['10-year bond', pct(g10), mName(GSEC_LAST)],
+    ['With guidance', nG + ' of ' + rows.length, 'listed securities'],
+  ].map(k => `<div class="kpi"><div class="k">${k[0]}</div><div class="v">${k[1]}</div><div class="n">${k[2]}</div></div>`).join('');
+  const line = x => '<tr>' + openCell(x.name, x.note)
+    + num(x.r.px, rs)
+    + num(x.r.preTaxYield, pct)
+    + `<td class="num">${x.lo === null ? '<span class="nil">—</span>' : rng(x.lo, x.hi)}</td>`
+    + `<td><span class="tag b${x.basis}">${BASIS[x.basis]}</span></td>`
+    + num(x.fwd, v => '<b>' + pct(v) + '</b>')
+    + num(x.fwd === null ? null : x.fwd - x.r.preTaxYield, pp)
+    + num(x.fwd === null ? null : x.fwd - g10, pp)
+    + `<td class="num">${x.nx ? rng(x.nx[0], x.nx[1]) + `<small class="under">${esc(x.nx[2])}</small>` : '<span class="nil">—</span>'}</td>`
+    + num(x.nxt, pct)
+    + (x.src ? srcCell(x.nx && x.nx[3] !== x.src ? [x.src, x.nx[3]] : x.src) : '<td class="src"><span class="nil">Own payout ledger</span></td>') + '</tr>';
+  fill('tblForward', ['Instrument','Price','Trailing yield','FY27 per unit','Basis','Yield on FY27',
+    'vs trailing','Over 10-year','FY28 indication','Yield on FY28','Source'], byClass(rows, 11, line));
+}
+
+/* ---------- guidance vs delivery ---------- */
+function verdict(act, lo, hi){
+  if (act < lo * 0.995) return ['Missed', 'dn'];
+  if (act > hi * 1.005) return ['Beat', 'up'];
+  return ['Met', 'mt'];
+}
+function pastRows(){
+  return GUIDE.filter(g => g.fy < CUR).map(g => {
+    const act = earned(g.inst, g.fy).reduce((s, r) => s + r.t, 0), k = g.share || 1;
+    const lo = g.lo * k, hi = g.hi * k, mid = (lo + hi) / 2;
+    return Object.assign({}, g, {act, glo:lo, ghi:hi, mid, dev: act / mid - 1, v: verdict(act, lo, hi)});
+  });
+}
+function renderGuidance(){
+  const past = pastRows(), firm = past.filter(r => !r.loose);
+  const c = w => firm.filter(r => r.v[0] === w).length;
+  const worst = firm.slice().sort((a, b) => a.dev - b.dev)[0];
+  document.getElementById('gdKpis').innerHTML = [
+    ['Completed years', firm.length, 'with guidance on record'],
+    ['Met or beat', c('Met') + c('Beat'), c('Beat') + ' beat, ' + c('Met') + ' met'],
+    ['Missed', c('Missed'), 'more than 0.5% short'],
+    ['Largest miss', sgn(worst.dev), worst.inst.replace(' Infra Trust', ' Infra') + ', ' + worst.fy],
+  ].map(k => `<div class="kpi"><div class="k">${k[0]}</div><div class="v">${k[1]}</div><div class="n">${esc(k[2])}</div></div>`).join('');
+
+  const mx = 0.25;
+  const devBar = d => { const w = Math.min(Math.abs(d), mx) / mx * 50;
+    return `<span class="dbar"><i style="${d < 0 ? `right:50%` : `left:50%`};width:${w.toFixed(1)}%;background:var(--${d < 0 ? 'dn' : 'up'})"></i></span>`; };
+  let last = '';
+  fill('tblGuidePast', ['Instrument','Year','Guided at start','Paid','Deviation from midpoint','','Result','Basis','Source'],
+    byClass(past, 9, r => { const nm = r.inst; const first = nm !== last; last = nm;
+      return '<tr>' + (first ? openCell(nm, r.note) : `<td class="name rep">${r.note ? `<small>${esc(r.note)}</small>` : ''}</td>`)
+      + `<td class="num">${r.fy}</td><td class="num">${rng(r.glo, r.ghi)}</td>` + num(r.act, rs)
+      + num(r.dev, sgn, r.dev < -0.005 ? 'neg' : '') + `<td class="barcell">${devBar(r.dev)}</td>`
+      + `<td><span class="res ${r.v[1]}">${r.v[0]}</span>${r.loose ? '<small class="under">not counted</small>' : ''}</td>`
+      + `<td><span class="tag b${r.basis}">${BASIS[r.basis]}</span></td>` + srcCell(r.src) + '</tr>'; }));
+
+  const cur = GUIDE.filter(g => g.fy === CUR).map(g => {
+    const p = earned(g.inst, CUR), paid = p.reduce((s, r) => s + r.t, 0);
+    const [lo, hi] = g.now || [g.lo, g.hi], mid = (lo + hi) / 2;
+    return Object.assign({}, g, {paid, n:p.length, clo:lo, chi:hi, done:paid / mid, pace:paid / (mid * p.length / 4) - 1});
+  });
+  fill('tblGuideNow', ['Instrument','Guided at start','Latest guidance','Paid so far','Quarters paid','Share of year’s guidance','Against an even pace','Source'],
+    byClass(cur, 8, r => '<tr>' + openCell(r.inst, r.note)
+      + `<td class="num">${rng(r.lo, r.hi)}</td><td class="num">${rng(r.clo, r.chi)}</td>` + num(r.paid, rs)
+      + `<td class="num">${r.n} of 4</td>` + num(r.done, v => pct(v, 1))
+      + num(r.pace, sgn, r.pace < -0.005 ? 'neg' : '') + srcCell(r.src) + '</tr>'));
+
+  fill('tblNoi', ['Instrument','Year','Guided (₹ crore)','Delivered (₹ crore)','Deviation from midpoint','Result','Source'],
+    NOI_GUIDE.map(([n, fy, lo, hi, a, s]) => { const d = a / ((lo + hi) / 2) - 1, v = verdict(a, lo, hi);
+      return '<tr>' + openCell(n) + `<td class="num">${fy}</td><td class="num">${rng(lo, hi, 0)}</td>` + num(a, x => rs(x, 0))
+        + num(d, sgn, d < -0.005 ? 'neg' : '') + `<td><span class="res ${v[1]}">${v[0]}</span></td>` + srcCell(s) + '</tr>'; }).join(''));
+}
+
+/* ---------- operations ---------- */
+function renderOps(){
+  const i0 = v => rs(v, 0), p1 = v => v.toFixed(1).replace(/\.0$/, '') + '%';
+  fill('tblReitOps', ['REIT','Occupancy','Completed area','Rent in place','Market rent','Rental yield','NOI, latest quarter (₹ cr)','Asset value (₹ cr)','NAV per unit','Price to NAV','Source'],
+    REIT_OPS.map(o => { const px = priceOf(o.n).px;
+      return '<tr>' + openCell(o.n, o.yn)
+      + `<td class="num"><b>${p1(o.occ)}</b><small class="under">${esc(o.occT)}</small></td>`
+      + `<td class="num">${o.area || '<span class="nil">—</span>'}</td>` + num(o.rent, v => '₹' + rs(v, v % 1 ? 1 : 0)) + num(o.mkt, v => '₹' + rs(v, v % 1 ? 1 : 0))
+      + num(o.noi * 4 / o.gav, v => '<b>' + pct(v) + '</b>') + num(o.noi, i0) + num(o.gav, i0) + num(o.nav, rs)
+      + num(px === null ? null : px / o.nav - 1, v => sgn(v), px !== null && px < o.nav ? 'neg' : '') + srcCell(o.src) + '</tr>'; }).join(''));
+  fill('tblOcc', ['REIT', ...OCC_DATES, 'Change', 'Source'], OCC.map(([n, v, t, s]) => {
+    const k = v.filter(x => x !== null), d = k[k.length - 1] - k[0];
+    return '<tr>' + openCell(n, t) + v.map(x => num(x, p1)).join('')
+      + num(d, x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1) + ' pp', d < 0 ? 'neg' : '') + srcCell(s) + '</tr>'; }).join(''));
+  let last = '';
+  fill('tblTrend', ['REIT','Date','Rent in place','Market rent','Asset value (₹ cr)','NAV per unit','Rental yield','Source'],
+    TREND.map(([n, d, a, m, g, nav, y, s]) => { const f = n !== last; last = n;
+      return '<tr>' + (f ? openCell(n) : '<td class="name rep"></td>') + `<td class="num">${d}</td>` + num(a, v => '₹' + i0(v)) + num(m, v => '₹' + i0(v))
+      + num(g, i0) + num(nav, rs) + num(y, pct) + srcCell(s) + '</tr>'; }).join(''));
+  last = '';
+  fill('tblMtm', ['REIT','Period','Uplift indicated','Uplift achieved','Difference','Note','Source'],
+    MTM.map(([n, p, a, av, b, bv, t, s]) => { const f = n !== last; last = n; const d = bv === null ? null : bv - av;
+      return '<tr>' + (f ? openCell(n) : '<td class="name rep"></td>') + `<td class="num">${p}</td>` + txt(a) + txt(b)
+      + num(d, x => (x > 0 ? '+' : x < 0 ? '−' : '') + Math.abs(x).toFixed(1).replace(/\.0$/, '') + ' pp', d < 0 ? 'neg' : '')
+      + `<td class="wraptxt">${esc(t)}</td>` + srcCell(s) + '</tr>'; }).join(''));
+  fill('tblAdded', ['Trust','When','What was added','Source'], ADDED.map(([n, w, t, s]) =>
+    '<tr>' + openCell(n) + `<td class="num">${esc(w)}</td>` + txt(t) + srcCell(s) + '</tr>').join(''));
+  fill('tblInvitOps', ['InvIT','Assets','Asset value (₹ cr)','At other dates (₹ cr)','Operating measure','NAV per unit','As of','Source'],
+    INVIT_OPS.map(([n, a, aum, e, m, nav, d, s]) => '<tr>' + openCell(n) + txt(a) + num(aum, i0)
+      + (e ? txt(e) : '<td class="num"><span class="nil">—</span></td>') + txt(m) + num(nav, rs) + `<td class="wraptxt">${esc(d)}</td>` + srcCell(s) + '</tr>').join(''));
+}
+
+/* ---------- interest rates ---------- */
+function monthly(name, how){
+  const a = HIST.series[name], by = {}, out = {};
+  if (!a) return out;
+  a.forEach((v, i) => { if (v !== null && v !== undefined) (by[HIST.dates[i].slice(0, 7)] = by[HIST.dates[i].slice(0, 7)] || []).push(v); });
+  Object.keys(by).forEach(m => { const v = by[m];
+    if (v.length >= 5) out[m] = how === 'end' ? v[v.length - 1] : v.reduce((s, x) => s + x, 0) / v.length; });
+  return out;
+}
+function corr(x, y){
+  const n = x.length; if (n < 3) return null;
+  const mx = x.reduce((s, v) => s + v, 0) / n, my = y.reduce((s, v) => s + v, 0) / n;
+  let a = 0, b = 0, c = 0;
+  x.forEach((v, i) => { a += (v - mx) * (y[i] - my); b += (v - mx) ** 2; c += (y[i] - my) ** 2; });
+  return b && c ? a / Math.sqrt(b * c) : null;
+}
+/* Two-sided 5% critical value of r for n pairs, from the t distribution */
+const T05 = [0,12.706,4.303,3.182,2.776,2.571,2.447,2.365,2.306,2.262,2.228,2.201,2.179,2.160,2.145,
+  2.131,2.120,2.110,2.101,2.093,2.086,2.080,2.074,2.069,2.064,2.060,2.056,2.052,2.048,2.045,2.042];
+function critR(n){ const df = Math.max(1, n - 2), t = T05[Math.min(df, 30)]; return t / Math.sqrt(df + t * t); }
+const MIN_OBS = 12;
+function rateStudy(){
+  /* The first month of price history starts part-way through, so it is left out. */
+  const first = HIST.dates[0].slice(0, 7);
+  const ms = GSEC_M.filter(m => m > first);
+  const one = (name, how) => { const p = monthly(name, how), x = [], y = [], ch = {};
+    for (let i = 1; i < ms.length; i++) if (p[ms[i]] && p[ms[i-1]]){
+      const r = p[ms[i]] / p[ms[i-1]] - 1; x.push(r); y.push(GSEC[ms[i]] - GSEC[ms[i-1]]); ch[ms[i]] = r; }
+    return {n:x.length, r:corr(x, y), ch}; };
+  const names = uniqSec(SNAP.instruments.filter(i => HIST.series[i.name]).map(i => ({name:i.name, inst:i}))).map(r => r.name);
+  const rows = names.map(name => ({name, a:one(name, 'avg'), e:one(name, 'end')}));
+  const basket = (cls, how) => { const ch = {}; rows.filter(r => byInst[r.name].asset === cls).forEach(r =>
+      Object.entries(r[how].ch).forEach(([m, v]) => (ch[m] = ch[m] || []).push(v)));
+    const m = ms.slice(1).filter(k => ch[k]), v = m.map(k => ch[k].reduce((s, x) => s + x, 0) / ch[k].length);
+    let lvl = 100; const idx = [100, ...v.map(x => lvl *= 1 + x)];
+    return {idx, n:m.length, r:corr(v, m.map(k => GSEC[k] - GSEC[ms[ms.indexOf(k) - 1]]))}; };
+  return {ms, rows, REIT:{a:basket('REIT','a'), e:basket('REIT','e')}, InvIT:{a:basket('InvIT','a'), e:basket('InvIT','e')}};
+}
+function lineChart(id, months, series, fmt, label){
+  const el = document.getElementById(id), W = 480, H = 200, L = 46, R = 62, T = 14, B = 26;
+  const all = series.flatMap(s => s.v), lo0 = Math.min(...all), hi0 = Math.max(...all), pad = (hi0 - lo0) * 0.12 || 1;
+  const lo = lo0 - pad, hi = hi0 + pad, X = i => L + i / (months.length - 1) * (W - L - R), Y = v => T + (hi - v) / (hi - lo) * (H - T - B);
+  const step = Math.max(1, Math.ceil(months.length / 5));
+  const grid = [0, .5, 1].map(f => lo0 + f * (hi0 - lo0)).map(v => `<line x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--rule)"/><text x="${L - 7}" y="${Y(v) + 3.5}" text-anchor="end" font-size="10.5" fill="var(--ink2)">${fmt(v)}</text>`).join('');
+  const xt = months.map((m, i) => i % step ? '' : `<text x="${X(i)}" y="${H - 8}" text-anchor="middle" font-size="10.5" fill="var(--ink2)">${mName(m)}</text>`).join('');
+  const ln = series.map(s => `<polyline points="${s.v.map((v, i) => X(i).toFixed(1) + ',' + Y(v).toFixed(1)).join(' ')}" fill="none" stroke="${s.c}" stroke-width="2" stroke-linejoin="round"/>`
+    + `<circle cx="${X(s.v.length - 1)}" cy="${Y(s.v[s.v.length - 1])}" r="4" fill="${s.c}" stroke="#fff" stroke-width="2"/>`
+    + `<text x="${X(s.v.length - 1) + 9}" y="${Y(s.v[s.v.length - 1]) + (s.dy || 0) + 4}" font-size="11.5" font-weight="600" fill="var(--ink)">${esc(s.n)}</text>`).join('');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" tabindex="0" aria-label="${esc(label)}">${grid}${xt}${ln}<line class="xh" y1="${T}" y2="${H - B}" stroke="var(--ink3)" visibility="hidden"/></svg><div class="tip hidden"></div>`;
+  const svg = el.querySelector('svg'), xh = el.querySelector('.xh'), tip = el.querySelector('.tip'); let at = months.length - 1;
+  const show = i => { at = Math.max(0, Math.min(months.length - 1, i)); const x = X(at);
+    xh.setAttribute('x1', x); xh.setAttribute('x2', x); xh.setAttribute('visibility', 'visible');
+    tip.textContent = ''; const h = document.createElement('div'); h.textContent = mName(months[at]); tip.append(h);
+    series.forEach(s => { const d = document.createElement('div'), k = document.createElement('i'), b = document.createElement('b');
+      k.style.background = s.c; b.textContent = fmt(s.v[at]); d.append(k, b, ' ' + s.n); tip.append(d); });
+    tip.classList.remove('hidden'); const px = x / W * svg.clientWidth;
+    tip.style.left = Math.min(Math.max(0, px + 10), Math.max(0, svg.clientWidth - tip.offsetWidth)) + 'px'; };
+  const hide = () => { xh.setAttribute('visibility', 'hidden'); tip.classList.add('hidden'); };
+  svg.onpointermove = e => { const b = svg.getBoundingClientRect(); show(Math.round(((e.clientX - b.left) / b.width * W - L) / (W - L - R) * (months.length - 1))); };
+  svg.onpointerleave = hide; svg.onblur = hide; svg.onfocus = () => show(at);
+  svg.onkeydown = e => { if (e.key === 'ArrowLeft') show(at - 1); else if (e.key === 'ArrowRight') show(at + 1); };
+}
+function renderRates(){
+  if (!HIST.dates.length) return;
+  const s = rateStudy(), f2 = v => v === null ? '—' : (v < 0 ? '−' : '+') + Math.abs(v).toFixed(2);
+  const n = s.REIT.a.n, cr = critR(n), sig = v => v !== null && Math.abs(v) >= cr;
+  document.getElementById('rateKpis').innerHTML = [
+    ['REITs', f2(s.REIT.a.r), 'correlation with the 10-year yield'],
+    ['InvITs', f2(s.InvIT.a.r), 'correlation with the 10-year yield'],
+    ['Needed to be reliable', '±' + cr.toFixed(2), 'on ' + n + ' monthly changes'],
+    ['10-year yield', GSEC[GSEC_LAST].toFixed(2) + '%', mName(GSEC_LAST) + '; ' + GSEC[s.ms[0]].toFixed(2) + '% in ' + mName(s.ms[0])],
+  ].map(k => `<div class="kpi"><div class="k">${k[0]}</div><div class="v">${k[1]}</div><div class="n">${k[2]}</div></div>`).join('');
+  const any = [s.REIT.a.r, s.REIT.e.r, s.InvIT.a.r, s.InvIT.e.r].some(sig);
+  document.getElementById('rateRead').textContent = any
+    ? 'At least one group clears the reliability threshold on this sample. Check both price bases in the table before relying on it.'
+    : 'Prices have tended to slip when bond yields rose, which is the direction you would expect, but the link is weak. Neither group clears the level needed to rule out chance on '
+      + n + ' months of data, so treat this as a lean, not a finding.';
+  lineChart('chGsec', s.ms, [{n:'10-year', v:s.ms.map(m => GSEC[m]), c:'#2E3192'}], v => v.toFixed(2) + '%', 'India 10-year government bond yield by month');
+  const a = s.REIT.a.idx, b = s.InvIT.a.idx, gap = a[a.length-1] - b[b.length-1], near = Math.abs(gap) < 2;
+  lineChart('chBasket', s.ms, [{n:'REITs', v:a, c:'#2E3192', dy: near ? (gap >= 0 ? -7 : 7) : 0},
+    {n:'InvITs', v:b, c:'#B87A1E', dy: near ? (gap >= 0 ? 7 : -7) : 0}], v => v.toFixed(1), 'Average unit price of REITs and InvITs, first month set to 100');
+  const cell = v => v === null ? '<td class="num"><span class="nil">—</span></td>'
+    : `<td class="num">${f2(v)}<span class="dbar"><i style="${v < 0 ? 'right:50%' : 'left:50%'};width:${(Math.abs(v) * 50).toFixed(1)}%;background:var(--${v < 0 ? 'dn' : 'up'})"></i></span></td>`;
+  const line = r => { const k = r.a.n >= MIN_OBS; return '<tr>' + openCell(r.name)
+    + cell(k ? r.a.r : null) + cell(k && r.e.n >= MIN_OBS ? r.e.r : null) + `<td class="num">${r.a.n}</td>`
+    + `<td class="wraptxt">${!k ? 'Too few months' : (Math.abs(r.a.r) >= critR(r.a.n) && Math.abs(r.e.r) >= critR(r.e.n)) ? 'Holds on both measures'
+      : (Math.abs(r.a.r) >= critR(r.a.n) || Math.abs(r.e.r) >= critR(r.e.n)) ? 'Holds on one measure only' : 'Could be chance'}</td></tr>`; };
+  const tot = (c, l) => `<tr class="tot"><td class="name">All ${l}, average</td>` + cell(s[c].a.r) + cell(s[c].e.r)
+    + `<td class="num">${s[c].a.n}</td><td class="wraptxt">${sig(s[c].a.r) && sig(s[c].e.r) ? 'Holds on both measures' : (sig(s[c].a.r) || sig(s[c].e.r)) ? 'Holds on one measure only' : 'Could be chance'}</td></tr>`;
+  const ord = s.rows.slice().sort((x, y) => (y.a.n >= MIN_OBS) - (x.a.n >= MIN_OBS) || x.a.r - y.a.r);
+  fill('tblRates', ['Instrument','Monthly average price','Month-end price','Months','Reading'],
+    ['REIT','InvIT'].map(c => band(c + 's', 5) + tot(c, c + 's') + ord.filter(r => byInst[r.name].asset === c).map(line).join('')).join(''));
+}
+function renderResearch(){ renderForward(); renderGuidance(); renderOps(); }
+/* ==== RESEARCH BLOCK END ==== */
+
 /* ---------- what is due next ----------
    Built from the same worklist the Payouts due tab shows, so the two cannot
    disagree about whether a trust owes an entry. Sorted by the date rather
@@ -2465,6 +3053,7 @@ function render(){
   table(document.getElementById('tblTax'), COLS_TAX, rows);
   renderSplit(rows);
   renderHistory(rows);
+  renderResearch();
   renderCalendar(rows);
   renderRank();
   renderLiquidity();
@@ -2640,7 +3229,7 @@ function boot(){
     window.scrollTo({top: 0});
   }
   document.querySelectorAll('nav button').forEach(b =>
-    b.onclick = () => showTab(b.dataset.tab, true));
+    b.onclick = () => { showTab(b.dataset.tab, true); b.scrollIntoView({block:'nearest', inline:'nearest'}); });
   addEventListener('hashchange', () => showTab(location.hash.slice(1), false));
   addEventListener('popstate', () => showTab(location.hash.slice(1), false));
   if (location.hash.length > 1) showTab(location.hash.slice(1), false);
@@ -2653,6 +3242,7 @@ function boot(){
   document.getElementById('rankThin').onchange = renderRank;
   renderMethod();
   render();
+  renderRates();
   if (!STATIC) wire();
 }
 
